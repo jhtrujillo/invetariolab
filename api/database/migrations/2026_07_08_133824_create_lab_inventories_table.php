@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('area')->nullable(); // Molecular, Genómica, etc.
             $table->string('consumible')->nullable(); // Nombre corto, tipo
             $table->string('actividad')->nullable(); // Electroforesis, etc.
-            $table->string('codigo_cg1')->nullable(); // Código interno
+            $table->string('codigo_cg1')->nullable()->unique(); // Código interno
             $table->string('descripcion_item')->nullable(); // Descripción completa
             $table->string('marca')->nullable();
             $table->string('unidad')->nullable();

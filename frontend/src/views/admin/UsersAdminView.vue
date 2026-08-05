@@ -1,25 +1,29 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import axios from 'axios';
-import { useRouter } from 'vue-router';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001/api';
-const router = useRouter();
+
+interface Profile {
+  id: number;
+  name: string;
+}
 
 interface User {
   id: number;
   name: string;
   email: string;
+  profiles: Profile[];
 }
 
 const users = ref<User[]>([]);
+const availableProfiles = ref<Profile[]>([]);
 const isLoading = ref(false);
 const showModal = ref(false);
 const isEditing = ref(false);
-const form = ref({ id: 0, name: '', email: '', password: '' });
+const form = ref({ id: 0, name: '', email: '', password: '', profile_id: null as number | null });
 const errorMsg = ref('');
 
-// Auth token logic
 const setAxiosHeaders = () => {
   const token = localStorage.getItem('auth_token');
   if (token) {
@@ -27,21 +31,17 @@ const setAxiosHeaders = () => {
   }
 };
 
-const handleLogout = async () => {
-  try {
-    await axios.post(`${API_URL}/logout`);
-  } catch (e) { }
-  localStorage.removeItem('auth_token');
-  router.push('/login');
-};
-
-const fetchUsers = async () => {
+const fetchData = async () => {
   isLoading.value = true;
   try {
-    const response = await axios.get(`${API_URL}/users`);
-    users.value = response.data;
+    const [usersRes, profilesRes] = await Promise.all([
+      axios.get(`${API_URL}/users`),
+      axios.get(`${API_URL}/profiles`)
+    ]);
+    users.value = usersRes.data;
+    availableProfiles.value = profilesRes.data;
   } catch (error) {
-    console.error("Error fetching users", error);
+    console.error("Error fetching data", error);
   } finally {
     isLoading.value = false;
   }
@@ -51,10 +51,16 @@ const openModal = (user?: User) => {
   errorMsg.value = '';
   if (user) {
     isEditing.value = true;
-    form.value = { id: user.id, name: user.name, email: user.email, password: '' };
+    form.value = { 
+      id: user.id, 
+      name: user.name, 
+      email: user.email, 
+      password: '',
+      profile_id: user.profiles.length > 0 ? user.profiles[0].id : null
+    };
   } else {
     isEditing.value = false;
-    form.value = { id: 0, name: '', email: '', password: '' };
+    form.value = { id: 0, name: '', email: '', password: '', profile_id: null };
   }
   showModal.value = true;
 };
@@ -62,13 +68,18 @@ const openModal = (user?: User) => {
 const saveUser = async () => {
   errorMsg.value = '';
   try {
+    const payload: any = { ...form.value };
+    if (isEditing.value && !payload.password) {
+      delete payload.password; // Don't send empty password if editing
+    }
+
     if (isEditing.value) {
-      await axios.put(`${API_URL}/users/${form.value.id}`, form.value);
+      await axios.put(`${API_URL}/users/${form.value.id}`, payload);
     } else {
-      await axios.post(`${API_URL}/users`, form.value);
+      await axios.post(`${API_URL}/users`, payload);
     }
     showModal.value = false;
-    fetchUsers();
+    fetchData();
   } catch (error: any) {
     errorMsg.value = error.response?.data?.message || 'Error al guardar el usuario.';
   }
@@ -78,7 +89,7 @@ const deleteUser = async (id: number) => {
   if (!confirm('¿Estás seguro de que deseas eliminar este usuario?')) return;
   try {
     await axios.delete(`${API_URL}/users/${id}`);
-    fetchUsers();
+    fetchData();
   } catch (error: any) {
     alert(error.response?.data?.message || 'Error al eliminar');
   }
@@ -86,52 +97,23 @@ const deleteUser = async (id: number) => {
 
 onMounted(() => {
   setAxiosHeaders();
-  fetchUsers();
+  fetchData();
 });
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 p-8">
+  <div class="p-8">
     <div class="max-w-7xl mx-auto">
-      
-      <!-- HEADER COMPARTIDO -->
-      <div class="flex justify-between items-center bg-white border border-slate-100 rounded-xl p-4 shadow-sm mb-6">
-        <div class="flex items-center space-x-3">
-          <button
-            @click="router.push('/')"
-            class="flex items-center text-slate-500 hover:text-fuchsia-700 transition-colors group cursor-pointer border-none bg-transparent"
-          >
-            <div class="p-2 bg-slate-50 group-hover:bg-fuchsia-50 rounded-lg mr-2 transition-colors">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-            </div>
-            <span class="font-semibold text-sm">Volver al Inventario</span>
-          </button>
-        </div>
-        
-        <h1 class="text-xl font-bold text-slate-800 flex items-center">
-          Administración de Usuarios
-        </h1>
-        
-        <button
-          @click="handleLogout"
-          class="flex items-center text-slate-500 hover:text-red-600 transition-colors group cursor-pointer border-none bg-transparent"
-        >
-          <span class="font-semibold text-sm mr-2">Cerrar Sesión</span>
-          <div class="p-2 bg-slate-50 group-hover:bg-red-50 rounded-lg transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </div>
-        </button>
+
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">Usuarios del Sistema</h1>
       </div>
 
       <!-- PANEL PRINCIPAL -->
       <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
         <div class="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50/50">
-          <h2 class="text-lg font-bold text-slate-800">Usuarios del Sistema</h2>
-          <button @click="openModal()" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center shadow-sm hover:shadow">
+          <h2 class="text-lg font-bold text-slate-800">Directorio de Usuarios</h2>
+          <button @click="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium transition-colors flex items-center shadow-sm hover:shadow">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
@@ -143,23 +125,30 @@ onMounted(() => {
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-slate-500 text-sm uppercase tracking-wider">
-                <th class="px-6 py-4 font-semibold">ID</th>
+                <th class="px-6 py-4 font-semibold w-16">ID</th>
                 <th class="px-6 py-4 font-semibold">Nombre</th>
                 <th class="px-6 py-4 font-semibold">Correo Electrónico</th>
+                <th class="px-6 py-4 font-semibold">Perfil</th>
                 <th class="px-6 py-4 font-semibold text-right">Acciones</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
               <tr v-if="isLoading" class="animate-pulse bg-slate-50">
-                <td colspan="4" class="px-6 py-8 text-center text-slate-400">Cargando usuarios...</td>
+                <td colspan="5" class="px-6 py-8 text-center text-slate-400">Cargando usuarios...</td>
               </tr>
               <tr v-else-if="users.length === 0">
-                <td colspan="4" class="px-6 py-8 text-center text-slate-400">No hay usuarios registrados.</td>
+                <td colspan="5" class="px-6 py-8 text-center text-slate-400">No hay usuarios registrados.</td>
               </tr>
               <tr v-for="user in users" :key="user.id" class="hover:bg-slate-50/80 transition-colors">
                 <td class="px-6 py-4 text-slate-500 text-sm">#{{ user.id }}</td>
                 <td class="px-6 py-4 font-medium text-slate-800">{{ user.name }}</td>
                 <td class="px-6 py-4 text-slate-600">{{ user.email }}</td>
+                <td class="px-6 py-4">
+                  <span v-if="user.profiles && user.profiles.length > 0" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                    {{ user.profiles[0].name }}
+                  </span>
+                  <span v-else class="text-xs text-slate-400 italic">Sin Perfil</span>
+                </td>
                 <td class="px-6 py-4 text-right space-x-3">
                   <button @click="openModal(user)" class="text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors">Editar</button>
                   <button @click="deleteUser(user.id)" class="text-red-600 hover:text-red-800 font-medium text-sm transition-colors">Eliminar</button>
@@ -192,7 +181,7 @@ onMounted(() => {
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-semibold text-slate-700 mb-1">Nombre</label>
-              <input v-model="form.name" required type="text" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 outline-none transition-all" />
+              <input v-model="form.name" required type="text" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all" />
             </div>
             
             <div>
@@ -203,24 +192,36 @@ onMounted(() => {
                 type="email" 
                 :disabled="isEditing && form.email === 'jhtrujillo@cenicana.org'"
                 :class="isEditing && form.email === 'jhtrujillo@cenicana.org' ? 'bg-slate-100 cursor-not-allowed text-slate-500' : ''"
-                class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 outline-none transition-all" 
+                class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all" 
               />
-              <p v-if="isEditing && form.email === 'jhtrujillo@cenicana.org'" class="text-xs text-fuchsia-600 mt-1">
-                El correo del administrador principal no se puede cambiar para no perder el acceso.
-              </p>
             </div>
             
             <div>
-              <label class="block text-sm font-semibold text-slate-700 mb-1">Contraseña {{ isEditing ? '(dejar en blanco para no cambiar)' : '' }}</label>
-              <input v-model="form.password" :required="!isEditing" type="password" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 outline-none transition-all" />
+              <label class="block text-sm font-semibold text-slate-700 mb-1">Perfil (Rol)</label>
+              <select 
+                v-model="form.profile_id" 
+                class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all bg-white"
+                :disabled="isEditing && form.email === 'jhtrujillo@cenicana.org'"
+              >
+                <option :value="null">-- Seleccione un Perfil --</option>
+                <option v-for="profile in availableProfiles" :key="profile.id" :value="profile.id">
+                  {{ profile.name }}
+                </option>
+              </select>
+            </div>
+
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-slate-700 mb-1">Contraseña</label>
+              <input v-model="form.password" :required="!isEditing" type="password" class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all" />
+              <p v-if="isEditing" class="text-xs text-slate-500 mt-1">Déjalo en blanco para no cambiarla.</p>
             </div>
           </div>
           
-          <div class="mt-8 flex justify-end space-x-3">
-            <button type="button" @click="showModal = false" class="px-5 py-2.5 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors">
+          <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-slate-100">
+            <button type="button" @click="showModal = false" class="px-5 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors">
               Cancelar
             </button>
-            <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-fuchsia-600 rounded-lg hover:bg-fuchsia-700 shadow-sm transition-colors">
+            <button type="submit" class="px-5 py-2.5 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-sm transition-colors">
               Guardar Usuario
             </button>
           </div>

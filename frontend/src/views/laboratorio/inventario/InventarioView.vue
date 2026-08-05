@@ -3,40 +3,55 @@
     
     <div class="flex justify-between items-center bg-white border border-slate-100 rounded-xl p-4 shadow-sm">
       <div class="flex items-center space-x-3">
-        <button
-          v-if="isAdmin"
-          @click="router.push('/usuarios')"
-          class="flex items-center text-slate-500 hover:text-fuchsia-700 transition-colors group cursor-pointer border-none bg-transparent mr-4"
+        <router-link
+          to="/"
+          class="flex items-center text-slate-500 hover:text-emerald-700 transition-colors group border-none bg-transparent"
         >
-          <div class="p-2 bg-slate-50 group-hover:bg-fuchsia-50 rounded-lg mr-2 transition-colors">
+          <div class="p-2 bg-slate-50 group-hover:bg-emerald-50 rounded-lg mr-2 transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
             </svg>
           </div>
-          <span class="font-semibold text-sm">Administrar Usuarios</span>
-        </button>
-
-        <button
-          @click="handleLogout"
-          class="flex items-center text-slate-500 hover:text-red-600 transition-colors group cursor-pointer border-none bg-transparent"
-        >
-          <span class="font-semibold text-sm mr-2">Cerrar Sesión</span>
-          <div class="p-2 bg-slate-50 group-hover:bg-red-50 rounded-lg transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </div>
-        </button>
+          <span class="font-semibold text-sm">Volver al Panel Principal</span>
+        </router-link>
       </div>
-      <div>
-        <h1 class="text-xl font-bold text-slate-800 flex items-center">Inventario de Laboratorio</h1>
+
+      <div class="flex items-center space-x-4">
+        <!-- Título -->
+        <h1 class="text-xl font-bold text-slate-800 flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-emerald-600 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+          </svg>
+          Inventario
+        </h1>
+      </div>
+    </div>
+
+    <!-- Banner de Alertas -->
+    <div v-if="alertsSummary.agotados > 0 || alertsSummary.criticos > 0 || alertsSummary.por_vencer > 0" class="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <h3 class="text-sm font-medium text-red-800">Atención: Hay ítems que requieren revisión</h3>
+          <div class="mt-2 text-sm text-red-700">
+            <ul class="list-disc pl-5 space-y-1">
+              <li v-if="alertsSummary.agotados > 0">Tienes <span class="font-bold">{{ alertsSummary.agotados }}</span> ítem(s) totalmente agotado(s).</li>
+              <li v-if="alertsSummary.criticos > 0">Tienes <span class="font-bold">{{ alertsSummary.criticos }}</span> ítem(s) en nivel crítico.</li>
+              <li v-if="alertsSummary.por_vencer > 0">Tienes <span class="font-bold">{{ alertsSummary.por_vencer }}</span> ítem(s) próximos a vencer (30 días o menos).</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Filtros y Botón Crear -->
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col md:flex-row justify-between items-center gap-4">
       <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-        <select v-model="selectedArea" class="border-slate-200 rounded-lg text-sm shadow-sm focus:ring-fuchsia-500 focus:border-fuchsia-500 px-4 py-2">
+        <select v-model="selectedArea" class="border-slate-200 rounded-md text-sm shadow-sm focus:ring-emerald-500 focus:border-emerald-500 px-4 py-2">
           <option value="">Todas las Áreas</option>
           <option value="Equipo agua">Equipo agua</option>
           <option value="Cultivo in vitro">Cultivo in vitro</option>
@@ -46,17 +61,19 @@
           <option value="Edición">Edición</option>
           <option value="Otra">Otra</option>
         </select>
+        
+        <select v-model="selectedStatus" class="border-slate-200 rounded-md text-sm shadow-sm focus:ring-emerald-500 focus:border-emerald-500 px-4 py-2">
+          <option value="">Todos los Estados</option>
+          <option value="agotado">Agotado (Rojo)</option>
+          <option value="critico">Crítico (Amarillo)</option>
+          <option value="normal">Normal (Verde)</option>
+        </select>
+
         <div class="relative w-full sm:w-64">
-          <input v-model="searchQuery" type="text" placeholder="Buscar reactivo, código..." class="w-full border-slate-200 rounded-lg text-sm shadow-sm pl-10 focus:ring-fuchsia-500 focus:border-fuchsia-500 px-4 py-2">
+          <input v-model="searchQuery" type="text" placeholder="Buscar reactivo, código..." class="w-full border-slate-200 rounded-lg text-sm shadow-sm pl-10 focus:ring-emerald-500 focus:border-emerald-500 px-4 py-2">
           <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
         </div>
-        <button @click="openAlertsModal" class="bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-          </svg>
-          Alertas
-        </button>
-        <button @click="openModal()" class="bg-fuchsia-600 hover:bg-fuchsia-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm">
+        <button @click="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm">
           + Nuevo Registro
         </button>
       </div>
@@ -69,12 +86,14 @@
           <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 select-none">
             <tr>
               <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('descripcion_item')">Descripción <span v-if="invSortKey === 'descripcion_item'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('area')">Área <span v-if="invSortKey === 'area'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3 px-4 text-center cursor-pointer hover:bg-slate-100" @click="invToggleSort('area')">Área <span v-if="invSortKey === 'area'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3 px-4">Proyectos</th>
               <th class="py-3 px-4 text-right cursor-pointer hover:bg-slate-100" @click="invToggleSort('cantidad_en_stock')">Stock Actual <span v-if="invSortKey === 'cantidad_en_stock'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
               <th class="py-3 px-4 text-right cursor-pointer hover:bg-slate-100" @click="invToggleSort('cantidad_critica')">Crítica <span v-if="invSortKey === 'cantidad_critica'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
               <th class="py-3 px-4 text-center cursor-pointer hover:bg-slate-100" @click="invToggleSort('condicion')">Estado <span v-if="invSortKey === 'condicion'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
               <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('ubicacion')">Ubicación <span v-if="invSortKey === 'ubicacion'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
               <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('fecha_ultima_revision')">Revisión <span v-if="invSortKey === 'fecha_ultima_revision'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('fecha_vencimiento')">Vencimiento <span v-if="invSortKey === 'fecha_vencimiento'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
               <th class="py-3 px-4 text-right">Acciones</th>
             </tr>
           </thead>
@@ -86,36 +105,54 @@
               <td colspan="8" class="py-8 text-center text-slate-500">No se encontraron resultados.</td>
             </tr>
             <tr v-for="item in invPaginatedData" :key="item.id" 
-                class="border-b border-slate-100 transition-colors"
-                :class="(item.condicion ?? 1) <= 0 ? 'bg-red-50 hover:bg-red-100' : 'hover:bg-slate-50'">
+                class="border-b border-slate-100 transition-all hover:shadow-sm"
+                :class="item.cantidad_en_stock <= 0 ? 'bg-red-100 hover:bg-red-200' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-100 hover:bg-amber-200' : 'hover:bg-slate-50')">
               <td class="py-3 px-4 font-medium text-slate-800">{{ item.descripcion_item }}</td>
-              <td class="py-3 px-4">
+              <td class="py-3 px-4 text-center">
                 <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs">{{ item.area }}</span>
               </td>
-              <td class="py-3 px-4 text-right font-mono font-bold" :class="(item.condicion ?? 1) <= 0 ? 'text-red-600' : 'text-slate-700'">
+              <td class="py-3 px-4">
+                <div class="flex flex-wrap gap-1">
+                  <span v-for="proj in item.projects" :key="proj.id" class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-100 rounded text-[10px] font-bold uppercase tracking-wider">
+                    {{ proj.name }}
+                  </span>
+                  <span v-if="!item.projects || item.projects.length === 0" class="text-xs text-slate-400 italic">Ninguno</span>
+                </div>
+              </td>
+              <td class="py-3 px-4 text-right font-mono font-bold" :class="item.cantidad_en_stock <= 0 ? 'text-red-600' : (item.cantidad_en_stock <= item.cantidad_critica ? 'text-amber-600' : 'text-slate-700')">
                 {{ item.cantidad_en_stock }} <span class="text-xs font-normal text-slate-400">{{ item.unidad }}</span>
               </td>
               <td class="py-3 px-4 font-mono text-slate-400">{{ item.cantidad_critica }}</td>
               <td class="py-3 px-4 text-center">
                 <span class="px-2 py-1 rounded-full text-xs font-bold" 
-                      :class="item.condicion && item.condicion <= 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'">
+                      :class="item.cantidad_en_stock <= 0 ? 'bg-red-100 text-red-700' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')">
                   {{ item.condicion }}
                 </span>
               </td>
               <td class="py-3 px-4 truncate max-w-xs">{{ item.ubicacion || '-' }}</td>
               <td class="py-3 px-4">{{ item.fecha_ultima_revision || '-' }}</td>
-              <td class="py-3 px-4 text-right space-x-2">
-                <button @click="openMovementModal(item, 'INGRESO')" class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-lg transition-colors" title="Ingresar Stock">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-                </button>
-                <button @click="openMovementModal(item, 'EGRESO')" class="text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 p-2 rounded-lg transition-colors" title="Retirar Stock">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
-                </button>
-                <button @click="openHistoryModal(item)" class="text-fuchsia-600 hover:text-fuchsia-800 bg-fuchsia-50 hover:bg-fuchsia-100 p-2 rounded-lg transition-colors" title="Historial">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-                </button>
-                <button @click="openModal(item)" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition-colors">Editar</button>
-                <button @click="deleteItem(item.id)" class="text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors">Borrar</button>
+              <td class="py-3 px-4 font-mono text-slate-500 text-xs">{{ item.fecha_vencimiento || '-' }}</td>
+              <td class="py-3 px-4">
+                <div class="flex items-center justify-end gap-2">
+                  <button @click="openMovementModal(item, 'INGRESO')" class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-md transition-colors border border-emerald-100 hover:border-emerald-200 shadow-sm" title="Ingresar Stock">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                  </button>
+                  <button @click="openMovementModal(item, 'EGRESO')" class="text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 p-2 rounded-md transition-colors border border-orange-100 hover:border-orange-200 shadow-sm" title="Retirar Stock">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                  </button>
+                  <button @click="openHistoryModal(item)" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 p-2 rounded-md transition-colors border border-indigo-100 hover:border-indigo-200 shadow-sm" title="Historial">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                  </button>
+                  
+                  <div class="w-px h-6 bg-slate-200 mx-1"></div> <!-- Separador vertical -->
+
+                  <button @click="openModal(item)" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-2 rounded-md transition-colors border border-blue-100 hover:border-blue-200 shadow-sm" title="Editar Ítem">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
+                  </button>
+                  <button @click="deleteItem(item.id)" class="text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 p-2 rounded-md transition-colors border border-red-100 hover:border-red-200 shadow-sm" title="Borrar Ítem">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -128,7 +165,7 @@
           Mostrando {{ (invCurrentPage - 1) * invItemsPerPage + 1 }} a {{ Math.min(invCurrentPage * invItemsPerPage, invTotalItems) }} de {{ invTotalItems }} registros
         </div>
         <div class="flex items-center space-x-4">
-          <select v-model="invItemsPerPage" class="text-sm border-slate-200 rounded-md py-1 px-2 focus:ring-fuchsia-500">
+          <select v-model="invItemsPerPage" class="text-sm border-slate-200 rounded-md py-1 px-2 focus:ring-emerald-500">
             <option :value="10">10 por página</option>
             <option :value="20">20 por página</option>
             <option :value="50">50 por página</option>
@@ -143,99 +180,170 @@
     </div>
 
     <!-- Modal Formulario -->
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-50 backdrop-blur-sm p-4 overflow-y-auto pt-24 pb-24">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50 sticky top-0 z-10">
-          <h2 class="text-lg font-bold text-slate-800">{{ isEditing ? 'Editar' : 'Nuevo' }} Registro</h2>
-          <button @click="closeModal" class="text-slate-400 hover:text-slate-600">Cerrar</button>
-        </div>
+    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 pt-10 pb-10">
+      <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl flex flex-col max-h-full overflow-hidden">
         
-        <form @submit.prevent="saveItem" class="p-6 space-y-4 max-h-[70vh] overflow-y-auto">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
-            <div class="md:col-span-1">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Área *</label>
-              <select v-model="form.area" required class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500 focus:border-fuchsia-500">
-                <option value="Equipo agua">Equipo agua</option>
-                <option value="Cultivo in vitro">Cultivo in vitro</option>
-                <option value="Molecular">Molecular</option>
-                <option value="Genómica">Genómica</option>
-                <option value="Transformación">Transformación</option>
-                <option value="Edición">Edición</option>
-                <option value="Otra">Otra</option>
-              </select>
+        <!-- Header del Modal -->
+        <div class="px-4 sm:px-8 py-4 sm:py-5 border-b border-slate-200 flex justify-between items-center bg-white shrink-0">
+          <div class="flex items-center space-x-3">
+            <div class="p-2 bg-emerald-100 text-emerald-600 rounded-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
             </div>
-            
-            <div class="md:col-span-2">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Descripción del Item *</label>
-              <input v-model="form.descripcion_item" type="text" required class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
             <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Consumible / Tipo</label>
-              <input v-model="form.consumible" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Actividad</label>
-              <input v-model="form.actividad" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Código CG1</label>
-              <input v-model="form.codigo_cg1" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-slate-700 mb-1">Marca</label>
-              <input v-model="form.marca" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div class="md:col-span-2 flex space-x-4">
-              <div class="w-1/3">
-                <label class="block text-sm font-medium text-slate-700 mb-1">Stock *</label>
-                <input v-model="form.cantidad_en_stock" type="number" step="0.01" required class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-              </div>
-              <div class="w-1/3">
-                <label class="block text-sm font-medium text-slate-700 mb-1">C. Crítica *</label>
-                <input v-model="form.cantidad_critica" type="number" step="0.01" required class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-              </div>
-              <div class="w-1/3">
-                <label class="block text-sm font-medium text-slate-700 mb-1">Unidad</label>
-                <input v-model="form.unidad" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-              </div>
-            </div>
-
-            <div class="md:col-span-3">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Ubicación</label>
-              <input v-model="form.ubicacion" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div class="md:col-span-1">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Solicitante</label>
-              <input v-model="form.solicitante" type="text" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div class="md:col-span-1">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Fecha Solicitud</label>
-              <input v-model="form.fecha_solicitud" type="date" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div class="md:col-span-1">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Última Revisión</label>
-              <input v-model="form.fecha_ultima_revision" type="date" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            </div>
-
-            <div class="md:col-span-3">
-              <label class="block text-sm font-medium text-slate-700 mb-1">Observaciones</label>
-              <textarea v-model="form.observaciones" rows="2" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500"></textarea>
+              <h2 class="text-xl font-bold text-slate-800 tracking-tight">{{ isEditing ? 'Editar Registro de Inventario' : 'Nuevo Registro de Inventario' }}</h2>
+              <p class="text-sm text-slate-500">{{ isEditing ? 'Modifica los detalles del ítem seleccionado.' : 'Completa el formulario para agregar un nuevo ítem.' }}</p>
             </div>
           </div>
+          <button @click="closeModal" class="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-full transition-colors">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        
+        <!-- Cuerpo del Formulario -->
+        <form @submit.prevent="saveItem" class="flex-1 overflow-y-auto bg-slate-50/50">
+          <div class="p-4 sm:p-8 space-y-6 sm:space-y-8">
+            
+            <!-- SECCIÓN: Información General -->
+            <div class="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
+              <h3 class="text-sm font-bold text-emerald-700 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Información General</h3>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Descripción del Item <span class="text-red-500">*</span></label>
+                  <input v-model="form.descripcion_item" type="text" required placeholder="Ej. Pipeta Pasteur" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Área <span class="text-red-500">*</span></label>
+                  <select v-model="form.area" required class="w-full border-slate-300 rounded-none shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                    <option value="Equipo agua">Equipo agua</option>
+                    <option value="Cultivo in vitro">Cultivo in vitro</option>
+                    <option value="Molecular">Molecular</option>
+                    <option value="Genómica">Genómica</option>
+                    <option value="Transformación">Transformación</option>
+                    <option value="Edición">Edición</option>
+                    <option value="Otra">Otra</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Código CG1</label>
+                  <input v-model="form.codigo_cg1" type="text" placeholder="Ej. CG-10293" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
 
-          <div class="pt-4 flex justify-end space-x-3 border-t border-slate-100 mt-6 sticky bottom-0 bg-white">
-            <button type="button" @click="closeModal" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg font-medium transition-colors">Cancelar</button>
-            <button type="submit" :disabled="isSaving" class="px-6 py-2 bg-fuchsia-600 text-white rounded-lg font-medium hover:bg-fuchsia-700 shadow-sm transition-colors disabled:opacity-50">
-              {{ isSaving ? 'Guardando...' : 'Guardar' }}
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Consumible / Tipo</label>
+                  <input v-model="form.consumible" type="text" placeholder="Ej. Reactivo" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Marca</label>
+                  <input v-model="form.marca" type="text" placeholder="Ej. Thermo Fisher" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+                
+                <div class="md:col-span-3">
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Actividad</label>
+                  <input v-model="form.actividad" type="text" placeholder="¿Para qué actividad se utiliza?" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-emerald-500 focus:border-emerald-500">
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+              <!-- SECCIÓN: Stock y Ubicación -->
+              <div class="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="text-sm font-bold text-blue-700 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Stock y Ubicación</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 mb-5">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Stock Actual <span class="text-red-500">*</span></label>
+                    <div class="relative">
+                      <input v-model="form.cantidad_en_stock" type="number" step="0.01" required class="w-full border-slate-300 rounded-none shadow-sm focus:ring-blue-500 focus:border-blue-500 font-mono text-lg text-blue-700">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nivel Crítico <span class="text-red-500">*</span></label>
+                    <input v-model="form.cantidad_critica" type="number" step="0.01" required class="w-full border-slate-300 rounded-none shadow-sm focus:ring-orange-500 focus:border-orange-500 font-mono text-lg text-orange-600">
+                    <p class="text-xs text-slate-400 mt-1">Alerta si baja de este número</p>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Unidad de Medida</label>
+                    <input v-model="form.unidad" type="text" placeholder="Ej. L, ml, kg, Und" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                  </div>
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Ubicación Física</label>
+                    <input v-model="form.ubicacion" type="text" placeholder="Ej. Estante A2, Nevera 1" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECCIÓN: Trazabilidad -->
+              <div class="bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm">
+                <h3 class="text-sm font-bold text-indigo-700 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Trazabilidad</h3>
+                
+                <div class="grid grid-cols-1 gap-5">
+                  <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Solicitante Original</label>
+                    <input v-model="form.solicitante" type="text" placeholder="Nombre de quien solicitó la compra" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                  </div>
+                  
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div class="flex flex-col justify-end">
+                      <label class="block text-sm font-semibold text-slate-700 mb-1.5">Fecha de Solicitud</label>
+                      <input v-model="form.fecha_solicitud" type="date" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="flex flex-col justify-end">
+                      <label class="block text-sm font-semibold text-slate-700 mb-1.5">Última Revisión</label>
+                      <input v-model="form.fecha_ultima_revision" type="date" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                    <div class="flex flex-col justify-end">
+                      <label class="block text-sm font-semibold text-slate-700 mb-1.5">Fecha Vencimiento</label>
+                      <input v-model="form.fecha_vencimiento" type="date" class="w-full border-slate-300 rounded-none shadow-sm focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCIÓN: Proyectos y Observaciones -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+              
+              <div class="lg:col-span-1 bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                <h3 class="text-sm font-bold text-violet-700 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Proyectos Asociados</h3>
+                <div class="flex-1 bg-slate-50 p-4 rounded-none border border-slate-200 max-h-48 overflow-y-auto">
+                  <div class="space-y-3">
+                    <label v-for="proj in availableProjects" :key="proj.id" class="flex items-center space-x-3 cursor-pointer p-1 hover:bg-slate-100 rounded transition-colors">
+                      <input type="checkbox" :value="proj.id" v-model="form.projects" class="w-4 h-4 text-violet-600 border-slate-300 rounded focus:ring-violet-500 cursor-pointer">
+                      <span class="text-sm font-medium text-slate-700">{{ proj.name }}</span>
+                    </label>
+                    <div v-if="availableProjects.length === 0" class="text-sm text-slate-500 text-center py-4">No hay proyectos registrados.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lg:col-span-2 bg-white p-4 sm:p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">Observaciones</h3>
+                <textarea v-model="form.observaciones" class="w-full flex-1 min-h-[120px] border-slate-300 rounded-none shadow-sm focus:ring-slate-500 focus:border-slate-500 resize-none p-3 text-sm" placeholder="Añade notas importantes, advertencias de manejo o cualquier información extra relevante..."></textarea>
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Footer del Modal -->
+          <div class="px-4 sm:px-8 py-4 sm:py-5 bg-white border-t border-slate-200 flex justify-end items-center space-x-4 sticky bottom-0 z-10 shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+            <button type="button" @click="closeModal" class="px-6 py-2.5 text-slate-600 bg-white border border-slate-300 hover:bg-slate-50 hover:text-slate-800 rounded-none font-semibold transition-all">Cancelar</button>
+            <button type="submit" :disabled="isSaving" class="px-8 py-2.5 bg-emerald-600 text-white rounded-none font-bold hover:bg-emerald-700 shadow-md hover:shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center">
+              <svg v-if="isSaving" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              {{ isSaving ? 'Guardando Registro...' : 'Guardar Registro' }}
             </button>
           </div>
         </form>
@@ -261,11 +369,11 @@
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Cantidad a {{ movementForm.tipo_movimiento === 'INGRESO' ? 'ingresar' : 'retirar' }} *</label>
-            <input v-model="movementForm.cantidad" type="number" step="0.01" min="0.01" required class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
+            <input v-model="movementForm.cantidad" type="number" step="0.01" min="0.01" required class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500">
           </div>
           <div>
             <label class="block text-sm font-medium text-slate-700 mb-1">Observaciones</label>
-            <textarea v-model="movementForm.observaciones" rows="2" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500" placeholder="Opcional..."></textarea>
+            <textarea v-model="movementForm.observaciones" rows="2" class="w-full border-slate-300 rounded-lg shadow-sm focus:ring-emerald-500" placeholder="Opcional..."></textarea>
           </div>
 
           <div class="pt-4 flex justify-end space-x-3 border-t border-slate-100">
@@ -359,77 +467,6 @@
       </div>
     </div>
 
-    <!-- Modal Configuración Alertas -->
-    <div v-if="showAlertsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-50 backdrop-blur-sm p-4 overflow-y-auto">
-      <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-          <h2 class="text-lg font-bold text-slate-800">Destinatarios de Alertas Críticas</h2>
-          <button @click="closeAlertsModal" class="text-slate-400 hover:text-slate-600">Cerrar</button>
-        </div>
-        
-        <div class="p-6">
-          <p class="text-sm text-slate-600 mb-6">Agrega los correos electrónicos que recibirán una notificación cuando el stock de un ítem llegue a su nivel crítico.</p>
-          
-          <form @submit.prevent="saveAlertEmail" class="flex flex-col sm:flex-row gap-3 mb-6">
-            <input v-model="alertForm.nombre" type="text" placeholder="Nombre (Ej. Juan Perez)" required class="flex-1 border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            <input v-model="alertForm.email" type="email" placeholder="Correo electrónico" required class="flex-1 border-slate-300 rounded-lg shadow-sm focus:ring-fuchsia-500">
-            <button type="submit" :disabled="isSavingAlert" class="px-4 py-2 bg-fuchsia-600 text-white rounded-lg font-medium hover:bg-fuchsia-700 shadow-sm transition-colors disabled:opacity-50">
-              {{ isSavingAlert ? 'Agregando...' : 'Agregar' }}
-            </button>
-          </form>
-          
-          <div class="flex justify-between items-end mb-2">
-            <h3 class="font-bold text-slate-700 text-sm">Correos Registrados</h3>
-            <div class="relative w-48">
-              <input v-model="alertSearchQuery" type="text" placeholder="Buscar correo..." class="w-full border-slate-200 rounded-lg text-xs shadow-sm px-2 py-1">
-            </div>
-          </div>
-          <div class="overflow-x-auto border border-slate-200 rounded-lg">
-            <table class="w-full text-left text-sm text-slate-600">
-              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 select-none">
-                <tr>
-                  <th class="py-2 px-3 cursor-pointer hover:bg-slate-100" @click="alertToggleSort('nombre')">Nombre <span v-if="alertSortKey === 'nombre'">{{ alertSortAsc ? '↑' : '↓' }}</span></th>
-                  <th class="py-2 px-3 cursor-pointer hover:bg-slate-100" @click="alertToggleSort('email')">Correo <span v-if="alertSortKey === 'email'">{{ alertSortAsc ? '↑' : '↓' }}</span></th>
-                  <th class="py-2 px-3 text-center cursor-pointer hover:bg-slate-100" @click="alertToggleSort('activo')">Activo <span v-if="alertSortKey === 'activo'">{{ alertSortAsc ? '↑' : '↓' }}</span></th>
-                  <th class="py-2 px-3 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-if="isLoadingAlerts" class="border-b border-slate-100">
-                  <td colspan="4" class="py-4 text-center text-slate-500">Cargando correos...</td>
-                </tr>
-                <tr v-else-if="alertPaginatedData.length === 0" class="border-b border-slate-100">
-                  <td colspan="4" class="py-4 text-center text-slate-500">No hay correos.</td>
-                </tr>
-                <tr v-for="email in alertPaginatedData" :key="email.id" class="border-b border-slate-100">
-                  <td class="py-2 px-3 font-medium">{{ email.nombre }}</td>
-                  <td class="py-2 px-3">{{ email.email }}</td>
-                  <td class="py-2 px-3 text-center">
-                    <input type="checkbox" :checked="email.activo" @change="toggleAlertEmailStatus(email)" class="rounded text-fuchsia-600 focus:ring-fuchsia-500 cursor-pointer">
-                  </td>
-                  <td class="py-2 px-3 text-right">
-                    <button @click="deleteAlertEmail(email.id)" class="text-red-500 hover:text-red-700 font-medium text-xs">Eliminar</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          
-          <!-- Paginación Alertas -->
-          <div class="mt-3 flex justify-between items-center text-xs">
-            <div class="text-slate-500">
-              Total: {{ alertTotalItems }}
-            </div>
-            <div class="flex items-center space-x-2">
-              <button @click="alertPrevPage" :disabled="alertCurrentPage === 1" class="px-2 py-1 rounded border disabled:opacity-50">‹</button>
-              <span>{{ alertCurrentPage }} / {{ alertTotalPages }}</span>
-              <button @click="alertNextPage" :disabled="alertCurrentPage === alertTotalPages" class="px-2 py-1 rounded border disabled:opacity-50">›</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
   </div>
 </template>
 
@@ -458,7 +495,9 @@ interface InventoryItem {
   solicitante: string;
   fecha_solicitud: string | null;
   fecha_ultima_revision: string | null;
+  fecha_vencimiento: string | null;
   observaciones: string;
+  projects?: { id: number; name: string }[];
 }
 
 const items = ref<InventoryItem[]>([]);
@@ -468,43 +507,27 @@ const showModal = ref(false);
 const isEditing = ref(false);
 const searchQuery = ref('');
 const selectedArea = ref('');
+const selectedStatus = ref('');
+const availableProjects = ref<{id: number; name: string}[]>([]);
 
 const showMovementModal = ref(false);
 const showHistoryModal = ref(false);
-const showAlertsModal = ref(false);
 const isSavingMovement = ref(false);
 const isLoadingHistory = ref(false);
-const isLoadingAlerts = ref(false);
-const isSavingAlert = ref(false);
 const selectedItem = ref<InventoryItem | null>(null);
 const itemHistory = ref<any[]>([]);
-const alertEmails = ref<any[]>([]);
 const movementForm = ref({
   tipo_movimiento: 'INGRESO',
   cantidad: 0,
   observaciones: ''
 });
-const alertForm = ref({
-  nombre: '',
-  email: ''
-});
+const alertsSummary = ref({ agotados: 0, criticos: 0, por_vencer: 0 });
 
 // Auth token logic
 const setAxiosHeaders = () => {
   const token = localStorage.getItem('auth_token');
   if (token) {
     axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
-  }
-};
-
-const handleLogout = async () => {
-  try {
-    await axios.post(`${API_URL}/logout`);
-  } catch (e) {
-    // ignore
-  } finally {
-    localStorage.removeItem('auth_token');
-    router.push('/login');
   }
 };
 
@@ -522,7 +545,9 @@ const form = ref<InventoryItem>({
   solicitante: '',
   fecha_solicitud: null,
   fecha_ultima_revision: null,
-  observaciones: ''
+  fecha_vencimiento: null,
+  observaciones: '',
+  projects: [] as number[]
 });
 
 import { useRoute } from 'vue-router';
@@ -535,9 +560,21 @@ const isAdmin = computed(() => {
 // Búsqueda y Filtros pre-DataTable para Inventario
 const baseFilteredItems = computed(() => {
   let result = items.value;
+  
   if (selectedArea.value) {
     result = result.filter(item => item.area === selectedArea.value);
   }
+  
+  if (selectedStatus.value) {
+    if (selectedStatus.value === 'agotado') {
+      result = result.filter(item => item.cantidad_en_stock <= 0);
+    } else if (selectedStatus.value === 'critico') {
+      result = result.filter(item => item.cantidad_en_stock > 0 && item.cantidad_en_stock <= item.cantidad_critica);
+    } else if (selectedStatus.value === 'normal') {
+      result = result.filter(item => item.cantidad_en_stock > item.cantidad_critica);
+    }
+  }
+  
   return result;
 });
 
@@ -578,30 +615,20 @@ const {
   setPage: histSetPage
 } = useDataTable(itemHistory, ['user_name', 'tipo_movimiento', 'observaciones']);
 
-// DataTable: Alertas
-const {
-  searchQuery: alertSearchQuery,
-  sortKey: alertSortKey,
-  sortAsc: alertSortAsc,
-  currentPage: alertCurrentPage,
-  itemsPerPage: alertItemsPerPage,
-  paginatedData: alertPaginatedData,
-  totalPages: alertTotalPages,
-  totalItems: alertTotalItems,
-  toggleSort: alertToggleSort,
-  nextPage: alertNextPage,
-  prevPage: alertPrevPage,
-  setPage: alertSetPage
-} = useDataTable(alertEmails, ['nombre', 'email']);
-
 const fetchItems = async () => {
   isLoading.value = true;
   try {
     setAxiosHeaders();
-    const response = await axios.get(`${API_URL}/lab/inventory`);
-    items.value = response.data;
+    const [itemsRes, projectsRes, summaryRes] = await Promise.all([
+      axios.get(`${API_URL}/lab/inventory`),
+      axios.get(`${API_URL}/lab/projects`),
+      axios.get(`${API_URL}/lab/inventory/alerts/summary`)
+    ]);
+    items.value = itemsRes.data;
+    availableProjects.value = projectsRes.data;
+    alertsSummary.value = summaryRes.data;
   } catch (error) {
-    console.error("Error loading inventory", error);
+    console.error("Error loading inventory data", error);
   } finally {
     isLoading.value = false;
   }
@@ -610,7 +637,10 @@ const fetchItems = async () => {
 const openModal = (item?: InventoryItem) => {
   if (item) {
     isEditing.value = true;
-    form.value = { ...item };
+    form.value = { 
+      ...item, 
+      projects: item.projects ? item.projects.map(p => p.id) : [] 
+    };
   } else {
     isEditing.value = false;
     form.value = {
@@ -627,7 +657,9 @@ const openModal = (item?: InventoryItem) => {
       solicitante: '',
       fecha_solicitud: null,
       fecha_ultima_revision: null,
-      observaciones: ''
+      fecha_vencimiento: null,
+      observaciones: '',
+      projects: []
     };
   }
   showModal.value = true;
@@ -648,9 +680,13 @@ const saveItem = async () => {
     }
     await fetchItems();
     closeModal();
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error saving item", error);
-    alert("Hubo un error al guardar el registro.");
+    if (error.response?.status === 422 && error.response?.data?.errors?.codigo_cg1) {
+      alert("Error: El Código CG1 ingresado ya está asignado a otro ítem.");
+    } else {
+      alert("Hubo un error al guardar el registro.");
+    }
   } finally {
     isSaving.value = false;
   }
@@ -738,78 +774,6 @@ const clearHistory = async () => {
     } catch (error) {
       console.error("Error clearing history", error);
       alert("Hubo un error al eliminar el historial.");
-    }
-  }
-};
-
-const openAlertsModal = async () => {
-  showAlertsModal.value = true;
-  await fetchAlertEmails();
-};
-
-const closeAlertsModal = () => {
-  showAlertsModal.value = false;
-};
-
-const fetchAlertEmails = async () => {
-  isLoadingAlerts.value = true;
-  try {
-    setAxiosHeaders();
-    const response = await axios.get(`${API_URL}/lab/inventory-alerts`);
-    alertEmails.value = response.data;
-  } catch (error) {
-    console.error("Error loading alert emails", error);
-  } finally {
-    isLoadingAlerts.value = false;
-  }
-};
-
-const saveAlertEmail = async () => {
-  isSavingAlert.value = true;
-  try {
-    setAxiosHeaders();
-    await axios.post(`${API_URL}/lab/inventory-alerts`, {
-      nombre: alertForm.value.nombre,
-      email: alertForm.value.email,
-      activo: true
-    });
-    alertForm.value = { nombre: '', email: '' };
-    await fetchAlertEmails();
-  } catch (error: any) {
-    console.error("Error saving alert email", error);
-    if (error.response?.data?.message) {
-      alert(error.response.data.message);
-    } else {
-      alert("Hubo un error al guardar el correo. Asegúrate de que no esté repetido.");
-    }
-  } finally {
-    isSavingAlert.value = false;
-  }
-};
-
-const toggleAlertEmailStatus = async (emailItem: any) => {
-  try {
-    setAxiosHeaders();
-    await axios.put(`${API_URL}/lab/inventory-alerts/${emailItem.id}`, {
-      nombre: emailItem.nombre,
-      email: emailItem.email,
-      activo: !emailItem.activo
-    });
-    emailItem.activo = !emailItem.activo;
-  } catch (error) {
-    console.error("Error updating email status", error);
-    alert("Error al actualizar el estado.");
-  }
-};
-
-const deleteAlertEmail = async (id: number) => {
-  if (confirm("¿Estás seguro de eliminar este correo de la lista de alertas?")) {
-    try {
-      setAxiosHeaders();
-      await axios.delete(`${API_URL}/lab/inventory-alerts/${id}`);
-      await fetchAlertEmails();
-    } catch (error) {
-      console.error("Error deleting alert email", error);
     }
   }
 };

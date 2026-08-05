@@ -23,6 +23,7 @@ class LabInventory extends Model
         'solicitante',
         'fecha_solicitud',
         'fecha_ultima_revision',
+        'fecha_vencimiento',
         'observaciones'
     ];
 
@@ -36,5 +37,11 @@ class LabInventory extends Model
     public function movements()
     {
         return $this->hasMany(LabInventoryMovement::class);
+    }
+
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'lab_inventory_project')
+                    ->withTimestamps();
     }
 }

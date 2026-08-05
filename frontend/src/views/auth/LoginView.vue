@@ -43,7 +43,7 @@ const handleLogin = async () => {
   <div class="min-h-screen flex items-center justify-center bg-slate-100 p-4">
     <div class="w-full max-w-md bg-white rounded-2xl shadow-xl p-8 border border-slate-200">
       <div class="text-center mb-8">
-        <h1 class="text-3xl font-bold text-slate-800">Inventario</h1>
+        <h1 class="text-3xl font-bold text-slate-800">Portal de Biotecnología</h1>
         <p class="text-slate-500 mt-2">Inicia sesión para acceder al sistema</p>
       </div>
 
@@ -59,7 +59,7 @@ const handleLogin = async () => {
             v-model="email"
             type="email"
             required
-            class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 transition-colors"
+            class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
             placeholder="admin@ejemplo.com"
           />
         </div>
@@ -71,7 +71,7 @@ const handleLogin = async () => {
             v-model="password"
             type="password"
             required
-            class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-fuchsia-500 focus:border-fuchsia-500 transition-colors"
+            class="w-full px-4 py-3 rounded-lg border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
             placeholder="••••••••"
           />
         </div>
@@ -79,7 +79,7 @@ const handleLogin = async () => {
         <button
           type="submit"
           :disabled="loading"
-          class="w-full bg-fuchsia-600 hover:bg-fuchsia-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex justify-center items-center"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors flex justify-center items-center"
           :class="{ 'opacity-70 cursor-not-allowed': loading }"
         >
           <svg v-if="loading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">

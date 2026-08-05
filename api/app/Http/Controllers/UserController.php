@@ -9,27 +9,18 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    private function checkAdmin()
-    {
-        if (request()->user()->email !== 'jhtrujillo@cenicana.org') {
-            abort(403, 'Acceso denegado. Solo el administrador puede gestionar usuarios.');
-        }
-    }
-
     public function index()
     {
-        $this->checkAdmin();
-        return response()->json(User::all());
+        return response()->json(User::with('profiles')->get());
     }
 
     public function store(Request $request)
     {
-        $this->checkAdmin();
-        
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6',
+            'profile_id' => 'nullable|exists:profiles,id',
         ]);
 
         $user = User::create([
@@ -38,19 +29,22 @@ class UserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        return response()->json($user, 201);
+        if ($request->filled('profile_id')) {
+            $user->profiles()->sync([$request->profile_id]);
+        }
+
+        return response()->json($user->load('profiles'), 201);
     }
 
     public function update(Request $request, $id)
     {
-        $this->checkAdmin();
-
         $user = User::findOrFail($id);
 
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:6',
+            'profile_id' => 'nullable|exists:profiles,id',
         ]);
 
         $user->name = $request->name;
@@ -62,13 +56,17 @@ class UserController extends Controller
 
         $user->save();
 
-        return response()->json($user);
+        if ($request->filled('profile_id')) {
+            $user->profiles()->sync([$request->profile_id]);
+        } else {
+            $user->profiles()->sync([]);
+        }
+
+        return response()->json($user->load('profiles'));
     }
 
     public function destroy($id)
     {
-        $this->checkAdmin();
-
         $user = User::findOrFail($id);
         
         if ($user->id === auth()->id()) {

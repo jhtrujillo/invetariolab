@@ -47,4 +47,14 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function profiles()
+    {
+        return $this->belongsToMany(Profile::class, 'user_profiles');
+    }
+
+    public function hasProfile($keyname)
+    {
+        return $this->profiles()->where('keyname', $keyname)->exists();
+    }
 }
