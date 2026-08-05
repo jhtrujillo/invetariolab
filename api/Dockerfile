@@ -1,4 +1,4 @@
-FROM php:8.2-fpm-alpine
+FROM php:8.2-cli-alpine
 
 RUN apk add --no-cache \
     libpng-dev \
@@ -24,6 +24,6 @@ RUN composer install --optimize-autoloader --no-dev --no-interaction
 RUN chmod -R 775 storage bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 
-EXPOSE 9000
+EXPOSE 8001
 
-CMD ["php-fpm"]
+CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8001"]

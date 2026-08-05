@@ -1,13 +1,15 @@
 version: '3.8'
 
 services:
-  # Servidor API de Laravel (PHP-FPM)
+  # Servidor API de Laravel
   api:
     build:
       context: ./api
       dockerfile: Dockerfile
     container_name: api_inventario
     restart: unless-stopped
+    ports:
+      - "8001:8001"  # Expuesto directamente al puerto 8001
     volumes:
       - ./api/.env:/var/www/html/.env
       - ./api/storage:/var/www/html/storage
@@ -24,18 +26,16 @@ services:
     networks:
       - inventario-network
 
-  # Nginx como Proxy Inverso Principal
+  # Nginx como Servidor Web para el Frontend
   webserver:
     image: nginx:stable-alpine
     container_name: webserver_inventario
     restart: unless-stopped
     ports:
-      - "80:80"  # Cambiado a puerto 80 estándar de HTTP
+      - "8081:80"  # Lo dejamos en 8081 internamente por si el puerto 80 del servidor está en uso
     volumes:
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
-      - ./api:/var/www/html
     depends_on:
-      - api
       - frontend
     networks:
       - inventario-network
