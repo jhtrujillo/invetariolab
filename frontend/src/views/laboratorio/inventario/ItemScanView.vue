@@ -20,6 +20,11 @@ const saving = ref(false)
 const formError = ref('')
 const successMsg = ref('')
 
+const editing = ref(false)
+const editForm = ref<any>({})
+const savingEdit = ref(false)
+const editError = ref('')
+
 const itemId = computed(() => route.params.id as string)
 
 const estado = computed(() => {
@@ -64,11 +69,56 @@ const fetchData = async () => {
 }
 
 const selectTipo = (t: 'INGRESO' | 'EGRESO') => {
+  editing.value = false
   tipo.value = t
   cantidad.value = null
   observaciones.value = ''
   formError.value = ''
   successMsg.value = ''
+}
+
+const startEdit = () => {
+  tipo.value = null
+  successMsg.value = ''
+  editError.value = ''
+  const it = item.value
+  editForm.value = {
+    area: it.area || '',
+    consumible: it.consumible || '',
+    actividad: it.actividad || '',
+    codigo_cg1: it.codigo_cg1 || '',
+    descripcion_item: it.descripcion_item || '',
+    marca: it.marca || '',
+    unidad: it.unidad || '',
+    cantidad_en_stock: it.cantidad_en_stock ?? 0,
+    cantidad_critica: it.cantidad_critica ?? 0,
+    ubicacion: it.ubicacion || '',
+    solicitante: it.solicitante || '',
+    fecha_solicitud: it.fecha_solicitud || '',
+    fecha_ultima_revision: it.fecha_ultima_revision || '',
+    fecha_vencimiento: it.fecha_vencimiento || '',
+    observaciones: it.observaciones || ''
+  }
+  editing.value = true
+}
+
+const saveEdit = async () => {
+  editError.value = ''
+  savingEdit.value = true
+  try {
+    const payload = { ...editForm.value }
+    for (const k of ['fecha_solicitud', 'fecha_ultima_revision', 'fecha_vencimiento', 'codigo_cg1']) {
+      if (payload[k] === '') payload[k] = null
+    }
+    await axios.put(`${API_URL}/lab/inventory/${itemId.value}`, payload)
+    editing.value = false
+    successMsg.value = 'Datos del ítem actualizados en la base de datos.'
+    await fetchData()
+  } catch (e: any) {
+    editError.value = handleError(e)
+  } finally {
+    savingEdit.value = false
+  }
 }
 
 const submit = async () => {
@@ -131,20 +181,25 @@ onMounted(() => {
               <h1 class="text-xl font-bold text-slate-800 leading-tight mt-1">{{ item.descripcion_item }}</h1>
               <p class="text-sm text-slate-500 mt-1">{{ item.marca || '' }}</p>
             </div>
-            <span v-if="estado" :class="['text-xs font-semibold px-2 py-1 rounded-full border whitespace-nowrap', estado.cls]">{{ estado.label }}</span>
+            <span v-if="estado" :class="['text-xs font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap', estado.cls]">{{ estado.label }}</span>
           </div>
 
           <div class="mt-5 text-center bg-slate-50 rounded-xl py-4 border border-slate-100">
             <p class="text-xs uppercase tracking-wide text-slate-500">Stock actual</p>
-            <p class="text-4xl font-bold text-slate-800">{{ item.cantidad_en_stock }}</p>
+            <p class="text-4xl font-bold font-mono text-slate-800">{{ item.cantidad_en_stock }}</p>
             <p class="text-sm text-slate-500">{{ item.unidad }} · mínimo {{ item.cantidad_critica }}</p>
           </div>
 
           <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div><dt class="text-slate-500">Ubicación</dt><dd class="font-medium text-slate-700">{{ item.ubicacion || '-' }}</dd></div>
-            <div><dt class="text-slate-500">Área</dt><dd class="font-medium text-slate-700">{{ item.area || '-' }}</dd></div>
-            <div><dt class="text-slate-500">Vencimiento</dt><dd class="font-medium text-slate-700">{{ item.fecha_vencimiento || '-' }}</dd></div>
-            <div><dt class="text-slate-500">Consumible</dt><dd class="font-medium text-slate-700">{{ item.consumible || '-' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Ubicación</dt><dd class="font-medium text-slate-700">{{ item.ubicacion || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Área</dt><dd class="font-medium text-slate-700">{{ item.area || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Consumible</dt><dd class="font-medium text-slate-700">{{ item.consumible || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Actividad</dt><dd class="font-medium text-slate-700">{{ item.actividad || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Solicitante</dt><dd class="font-medium text-slate-700">{{ item.solicitante || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Fecha solicitud</dt><dd class="font-mono text-xs font-medium text-slate-700">{{ item.fecha_solicitud || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Última revisión</dt><dd class="font-mono text-xs font-medium text-slate-700">{{ item.fecha_ultima_revision || '—' }}</dd></div>
+            <div><dt class="text-slate-400 text-xs">Vencimiento</dt><dd class="font-mono text-xs font-medium text-slate-700">{{ item.fecha_vencimiento || '—' }}</dd></div>
+            <div class="col-span-2" v-if="item.observaciones"><dt class="text-slate-400 text-xs">Observaciones</dt><dd class="font-medium text-slate-700">{{ item.observaciones }}</dd></div>
           </dl>
         </section>
 
@@ -153,17 +208,22 @@ onMounted(() => {
         </div>
 
         <!-- Botones de acción -->
-        <section v-if="!tipo" class="grid grid-cols-2 gap-3">
-          <button @click="selectTipo('INGRESO')" class="bg-emerald-600 active:bg-emerald-700 text-white rounded-2xl py-6 text-lg font-bold shadow">
-            + Ingreso
-          </button>
-          <button @click="selectTipo('EGRESO')" :disabled="Number(item.cantidad_en_stock) <= 0" class="bg-orange-500 active:bg-orange-600 disabled:opacity-40 text-white rounded-2xl py-6 text-lg font-bold shadow">
-            − Retiro
+        <section v-if="!tipo && !editing" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <button @click="selectTipo('INGRESO')" class="bg-emerald-600 active:bg-emerald-700 text-white rounded-2xl py-5 text-lg font-bold shadow">
+              + Ingreso
+            </button>
+            <button @click="selectTipo('EGRESO')" :disabled="Number(item.cantidad_en_stock) <= 0" class="bg-orange-500 active:bg-orange-600 disabled:opacity-40 text-white rounded-2xl py-5 text-lg font-bold shadow">
+              − Retiro
+            </button>
+          </div>
+          <button @click="startEdit" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-2xl py-3.5 text-sm font-semibold shadow-xs">
+            Editar datos del ítem
           </button>
         </section>
 
-        <!-- Formulario -->
-        <section v-else class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <!-- Formulario Movimiento -->
+        <section v-else-if="tipo" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
           <h2 :class="['text-lg font-bold', tipo === 'INGRESO' ? 'text-emerald-700' : 'text-orange-600']">
             {{ tipo === 'INGRESO' ? 'Registrar ingreso' : 'Registrar retiro' }}
           </h2>
@@ -182,6 +242,91 @@ onMounted(() => {
             <button @click="submit" :disabled="saving"
               :class="['py-3 rounded-xl text-white font-bold disabled:opacity-50', tipo === 'INGRESO' ? 'bg-emerald-600' : 'bg-orange-500']">
               {{ saving ? 'Guardando...' : 'Confirmar' }}
+            </button>
+          </div>
+        </section>
+
+        <!-- Formulario Edición Completa -->
+        <section v-else-if="editing" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <h2 class="text-lg font-bold text-slate-800">Editar datos del ítem</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Descripción</label>
+              <input v-model="editForm.descripcion_item" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Código CG1</label>
+              <input v-model="editForm.codigo_cg1" type="text" class="w-full font-mono border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Marca</label>
+              <input v-model="editForm.marca" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Área</label>
+              <select v-model="editForm.area" class="w-full border border-slate-300 rounded-xl px-3 py-2 bg-white">
+                <option value="">Seleccionar</option>
+                <option value="Equipo agua">Equipo agua</option>
+                <option value="Cultivo in vitro">Cultivo in vitro</option>
+                <option value="Molecular">Molecular</option>
+                <option value="Genómica">Genómica</option>
+                <option value="Transformación">Transformación</option>
+                <option value="Edición">Edición</option>
+                <option value="Otra">Otra</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Ubicación</label>
+              <input v-model="editForm.ubicacion" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Stock actual</label>
+              <input v-model.number="editForm.cantidad_en_stock" type="number" step="any" class="w-full font-mono border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Cantidad crítica</label>
+              <input v-model.number="editForm.cantidad_critica" type="number" step="any" class="w-full font-mono border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Unidad</label>
+              <input v-model="editForm.unidad" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Consumible</label>
+              <input v-model="editForm.consumible" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Actividad</label>
+              <input v-model="editForm.actividad" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Solicitante</label>
+              <input v-model="editForm.solicitante" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Fecha solicitud</label>
+              <input v-model="editForm.fecha_solicitud" type="date" class="w-full font-mono border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Última revisión</label>
+              <input v-model="editForm.fecha_ultima_revision" type="date" class="w-full font-mono border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Fecha vencimiento</label>
+              <input v-model="editForm.fecha_vencimiento" type="date" class="w-full font-mono border border-slate-300 rounded-xl px-3 py-2" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Observaciones</label>
+              <textarea v-model="editForm.observaciones" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2"></textarea>
+            </div>
+          </div>
+
+          <p v-if="editError" class="text-sm text-red-600">{{ editError }}</p>
+          <div class="grid grid-cols-2 gap-3 pt-2">
+            <button @click="editing = false" class="py-3 rounded-xl border border-slate-300 text-slate-700 font-medium">Cancelar</button>
+            <button @click="saveEdit" :disabled="savingEdit" class="py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold disabled:opacity-50">
+              {{ savingEdit ? 'Guardando...' : 'Guardar cambios' }}
             </button>
           </div>
         </section>

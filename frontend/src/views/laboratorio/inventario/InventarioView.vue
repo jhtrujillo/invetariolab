@@ -76,9 +76,9 @@
       </div>
 
       <div class="flex items-center gap-2.5 justify-end">
-        <button @click="printLabels()" :disabled="printingLabels" class="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl font-medium shadow-xs transition-all text-sm whitespace-nowrap flex items-center gap-2" title="Imprime las etiquetas QR de los ítems que coinciden con los filtros actuales">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z" /></svg>
-          {{ printingLabels ? 'Generando...' : 'Etiquetas QR' }}
+        <button @click="exportExcelWithQr()" :disabled="printingLabels" class="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl font-medium shadow-xs transition-all text-sm whitespace-nowrap flex items-center gap-2" title="Descarga un archivo Excel con los ítems filtrados y la columna QR">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          {{ printingLabels ? 'Exportando...' : 'Exportar Excel + QR' }}
         </button>
         <button @click="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold shadow-xs transition-all text-sm whitespace-nowrap">
           + Nuevo Registro
@@ -512,6 +512,7 @@
 import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
 import QRCode from 'qrcode';
+import * as XLSX from 'xlsx';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -670,6 +671,38 @@ const labelItems = computed(() => {
   const keys = ['descripcion_item', 'consumible', 'codigo_cg1', 'marca', 'ubicacion', 'area'];
   return baseFilteredItems.value.filter((it: any) => keys.some(k => String(it[k] ?? '').toLowerCase().includes(q)));
 });
+
+const exportExcelWithQr = () => {
+  const target = labelItems.value;
+  if (!target.length) {
+    alert('No hay ítems para exportar con los filtros actuales.');
+    return;
+  }
+  printingLabels.value = true;
+  try {
+    const rows = target.map((it: any) => ({
+      'Descripción': it.descripcion_item || '',
+      'Código CG1': it.codigo_cg1 || '',
+      'Marca': it.marca || '',
+      'Área': it.area || '',
+      'Proyectos': (it.projects || []).map((p: any) => p.name).join(', '),
+      'Stock': Number(it.cantidad_en_stock ?? 0),
+      'Unidad': it.unidad || '',
+      'Mínimo': Number(it.cantidad_critica ?? 0),
+      'Estado': Number(it.cantidad_en_stock) <= 0 ? 'Agotado' : (Number(it.cantidad_en_stock) <= Number(it.cantidad_critica) ? 'Crítico' : 'Normal'),
+      'Ubicación': it.ubicacion || '',
+      'Vencimiento': it.fecha_vencimiento || '',
+      'QR': itemUrl(it)
+    }));
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Inventario');
+    const fecha = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(wb, `Inventario_QR_${fecha}.xlsx`);
+  } finally {
+    printingLabels.value = false;
+  }
+};
 
 const printLabels = async (list?: any[]) => {
   const target = list ?? labelItems.value;
