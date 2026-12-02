@@ -25,7 +25,8 @@ const handleLogin = async () => {
       localStorage.setItem('auth_token', response.data.access_token)
       localStorage.setItem('user_email', response.data.user.email)
       axios.defaults.headers.common['Authorization'] = `Bearer ${response.data.access_token}`
-      router.push('/')
+      const redirect = router.currentRoute.value.query.redirect
+      router.push(typeof redirect === 'string' && redirect.startsWith('/') ? redirect : '/')
     }
   } catch (error: any) {
     if (error.response?.data?.errors?.email) {

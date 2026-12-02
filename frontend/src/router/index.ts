@@ -8,6 +8,7 @@ import ProfilesAdminView from '../views/admin/ProfilesAdminView.vue'
 import ProjectsAdminView from '../views/admin/ProjectsAdminView.vue'
 
 import AlertsAdminView from '../views/admin/AlertsAdminView.vue'
+import ItemScanView from '../views/laboratorio/inventario/ItemScanView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -30,6 +31,12 @@ const router = createRouter({
       meta: { requiresAuth: true }
     },
     {
+      path: '/item/:id',
+      name: 'laboratorio.item',
+      component: ItemScanView,
+      meta: { requiresAuth: true }
+    },
+    {
       path: '/admin',
       component: AdminLayout,
       meta: { requiresAuth: true },
@@ -47,7 +54,7 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const token = localStorage.getItem('auth_token')
   if (to.meta.requiresAuth && !token) {
-    next({ name: 'login' })
+    next({ name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} })
   } else if (to.name === 'login' && token) {
     next({ name: 'dashboard' })
   } else {

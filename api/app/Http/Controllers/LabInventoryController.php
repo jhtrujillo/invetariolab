@@ -20,6 +20,11 @@ class LabInventoryController extends Controller
         return response()->json($query->orderBy('created_at', 'desc')->get());
     }
 
+    public function show($id)
+    {
+        return response()->json(LabInventory::with('projects')->findOrFail($id));
+    }
+
     public function getAlertsSummary()
     {
         $agotados = LabInventory::where('cantidad_en_stock', '<=', 0)->count();

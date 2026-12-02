@@ -31,6 +31,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/lab/inventory', [LabInventoryController::class, 'index']);
         Route::get('/lab/inventory/alerts/summary', [LabInventoryController::class, 'getAlertsSummary']);
         Route::get('/lab/inventory/{id}/movements', [LabInventoryController::class, 'getMovements']);
+        Route::get('/lab/inventory/{id}', [LabInventoryController::class, 'show'])->whereNumber('id');
     });
 
     Route::middleware('profile.access:/laboratorio/inventario,create')->group(function () {

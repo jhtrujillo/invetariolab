@@ -76,6 +76,9 @@
         <button @click="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm">
           + Nuevo Registro
         </button>
+        <button @click="printLabels()" :disabled="printingLabels" class="bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm whitespace-nowrap" title="Imprime las etiquetas QR de los ítems que coinciden con los filtros actuales">
+          {{ printingLabels ? 'Generando...' : 'Imprimir etiquetas QR' }}
+        </button>
       </div>
     </div>
 
@@ -139,6 +142,9 @@
                   </button>
                   <button @click="openMovementModal(item, 'EGRESO')" class="text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 p-2 rounded-md transition-colors border border-orange-100 hover:border-orange-200 shadow-sm" title="Retirar Stock">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                  </button>
+                  <button @click="openQrModal(item)" class="text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 p-2 rounded-md transition-colors border border-slate-200 shadow-sm" title="Código QR">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z" /></svg>
                   </button>
                   <button @click="openHistoryModal(item)" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 p-2 rounded-md transition-colors border border-indigo-100 hover:border-indigo-200 shadow-sm" title="Historial">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
@@ -389,6 +395,22 @@
       </div>
     </div>
 
+    <!-- Modal Código QR -->
+    <div v-if="qrItem" class="fixed inset-0 bg-slate-900/50 flex items-center justify-center z-50 p-4" @click.self="qrItem = null">
+      <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm p-6 text-center">
+        <p class="text-xs font-mono text-slate-500">{{ qrItem.codigo_cg1 || 'Sin código' }}</p>
+        <h3 class="text-lg font-bold text-slate-800 mt-1">{{ qrItem.descripcion_item }}</h3>
+        <p class="text-sm text-slate-500">{{ qrItem.ubicacion || '' }}</p>
+        <img v-if="qrDataUrl" :src="qrDataUrl" alt="Código QR" class="mx-auto my-4 w-56 h-56" />
+        <p class="text-xs text-slate-400 break-all mb-4">{{ itemUrl(qrItem) }}</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button @click="downloadQr" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium">Descargar</button>
+          <button @click="printLabels([qrItem])" class="py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-sm font-medium">Imprimir</button>
+          <button @click="qrItem = null" class="py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal Historial Movimientos -->
     <div v-if="showHistoryModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900 bg-opacity-50 backdrop-blur-sm p-4 overflow-y-auto">
       <div class="bg-white rounded-2xl shadow-xl w-full max-w-4xl overflow-hidden my-auto">
@@ -473,6 +495,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue';
 import axios from 'axios';
+import QRCode from 'qrcode';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -598,6 +621,78 @@ const {
 watch(searchQuery, (newVal) => {
   invSearchQuery.value = newVal;
 });
+
+// ===== Códigos QR =====
+// URL pública de la app (la que debe abrir el celular). En producción se define en .env.production.
+const PUBLIC_URL = (import.meta.env.VITE_PUBLIC_URL || (window.location.origin + import.meta.env.BASE_URL)).replace(/\/$/, '');
+const itemUrl = (item: any) => `${PUBLIC_URL}/item/${item.id}`;
+
+const qrItem = ref<any>(null);
+const qrDataUrl = ref('');
+const printingLabels = ref(false);
+
+const openQrModal = async (item: any) => {
+  qrItem.value = item;
+  qrDataUrl.value = await QRCode.toDataURL(itemUrl(item), { width: 512, margin: 2, errorCorrectionLevel: 'M' });
+};
+
+const downloadQr = () => {
+  if (!qrItem.value) return;
+  const a = document.createElement('a');
+  a.href = qrDataUrl.value;
+  a.download = `QR_${qrItem.value.codigo_cg1 || qrItem.value.id}.png`;
+  a.click();
+};
+
+const escapeHtml = (s: any) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string));
+
+// Ítems visibles según filtros + búsqueda (sin paginación)
+const labelItems = computed(() => {
+  const q = (searchQuery.value || '').toLowerCase().trim();
+  if (!q) return baseFilteredItems.value;
+  const keys = ['descripcion_item', 'consumible', 'codigo_cg1', 'marca', 'ubicacion', 'area'];
+  return baseFilteredItems.value.filter((it: any) => keys.some(k => String(it[k] ?? '').toLowerCase().includes(q)));
+});
+
+const printLabels = async (list?: any[]) => {
+  const target = list ?? labelItems.value;
+  if (!target.length) { alert('No hay ítems para imprimir con los filtros actuales.'); return; }
+  if (!list && target.length > 50 && !confirm(`Se generarán ${target.length} etiquetas. ¿Continuar?`)) return;
+
+  const win = window.open('', '_blank');
+  if (!win) { alert('El navegador bloqueó la ventana emergente. Permite pop-ups para este sitio.'); return; }
+  printingLabels.value = true;
+  try {
+    const labels = await Promise.all(target.map(async (it: any) => {
+      const src = await QRCode.toDataURL(itemUrl(it), { width: 300, margin: 1, errorCorrectionLevel: 'M' });
+      return `<div class="label">
+        <img src="${src}" />
+        <div class="info">
+          <div class="code">${escapeHtml(it.codigo_cg1 || 'ID ' + it.id)}</div>
+          <div class="name">${escapeHtml(it.descripcion_item)}</div>
+          <div class="loc">${escapeHtml(it.ubicacion || '')}</div>
+        </div>
+      </div>`;
+    }));
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas QR</title>
+      <style>
+        @page { size: letter; margin: 10mm; }
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; margin: 0; }
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+        .label { border: 1px dashed #bbb; padding: 3mm; display: flex; align-items: center; gap: 3mm; height: 30mm; page-break-inside: avoid; overflow: hidden; }
+        .label img { width: 24mm; height: 24mm; flex-shrink: 0; }
+        .info { min-width: 0; }
+        .code { font-family: monospace; font-size: 9pt; font-weight: bold; }
+        .name { font-size: 8pt; line-height: 1.15; max-height: 3.5em; overflow: hidden; margin-top: 1mm; }
+        .loc { font-size: 7pt; color: #555; margin-top: 1mm; }
+      </style></head><body><div class="grid">${labels.join('')}</div>
+      <script>window.onload = () => { window.print(); }<\/script></body></html>`);
+    win.document.close();
+  } finally {
+    printingLabels.value = false;
+  }
+};
 
 // DataTable: Historial
 const {
