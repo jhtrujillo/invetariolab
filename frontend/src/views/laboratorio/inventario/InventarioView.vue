@@ -49,9 +49,14 @@
     </div>
 
     <!-- Filtros y Botón Crear -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 flex flex-col md:flex-row justify-between items-center gap-4">
-      <div class="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-        <select v-model="selectedArea" class="border-slate-200 rounded-md text-sm shadow-sm focus:ring-emerald-500 focus:border-emerald-500 px-4 py-2">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 flex flex-col lg:flex-row justify-between items-stretch lg:items-center gap-3">
+      <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 flex-1">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
+          <input v-model="searchQuery" type="text" placeholder="Buscar por nombre, código CG1, marca o ubicación..." class="w-full bg-slate-50 border border-slate-200 rounded-xl text-sm pl-10 pr-4 py-2.5 text-slate-700 placeholder:text-slate-400 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition-all">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        </div>
+
+        <select v-model="selectedArea" class="bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 px-3.5 py-2.5 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition-all">
           <option value="">Todas las Áreas</option>
           <option value="Equipo agua">Equipo agua</option>
           <option value="Cultivo in vitro">Cultivo in vitro</option>
@@ -61,101 +66,103 @@
           <option value="Edición">Edición</option>
           <option value="Otra">Otra</option>
         </select>
-        
-        <select v-model="selectedStatus" class="border-slate-200 rounded-md text-sm shadow-sm focus:ring-emerald-500 focus:border-emerald-500 px-4 py-2">
+
+        <select v-model="selectedStatus" class="bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 px-3.5 py-2.5 focus:bg-white focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:outline-none transition-all">
           <option value="">Todos los Estados</option>
           <option value="agotado">Agotado (Rojo)</option>
           <option value="critico">Crítico (Amarillo)</option>
           <option value="normal">Normal (Verde)</option>
         </select>
+      </div>
 
-        <div class="relative w-full sm:w-64">
-          <input v-model="searchQuery" type="text" placeholder="Buscar reactivo, código..." class="w-full border-slate-200 rounded-lg text-sm shadow-sm pl-10 focus:ring-emerald-500 focus:border-emerald-500 px-4 py-2">
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        </div>
-        <button @click="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm">
-          + Nuevo Registro
+      <div class="flex items-center gap-2.5 justify-end">
+        <button @click="printLabels()" :disabled="printingLabels" class="bg-white hover:bg-slate-50 disabled:opacity-50 text-slate-700 border border-slate-200 px-4 py-2.5 rounded-xl font-medium shadow-xs transition-all text-sm whitespace-nowrap flex items-center gap-2" title="Imprime las etiquetas QR de los ítems que coinciden con los filtros actuales">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z" /></svg>
+          {{ printingLabels ? 'Generando...' : 'Etiquetas QR' }}
         </button>
-        <button @click="printLabels()" :disabled="printingLabels" class="bg-slate-700 hover:bg-slate-800 disabled:opacity-50 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition-colors text-sm whitespace-nowrap" title="Imprime las etiquetas QR de los ítems que coinciden con los filtros actuales">
-          {{ printingLabels ? 'Generando...' : 'Imprimir etiquetas QR' }}
+        <button @click="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-semibold shadow-xs transition-all text-sm whitespace-nowrap">
+          + Nuevo Registro
         </button>
       </div>
     </div>
 
     <!-- Tabla -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-sm text-slate-600">
-          <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200 select-none">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+      <div class="overflow-x-auto max-h-[70vh]">
+        <table class="w-full text-left text-[13.5px] text-slate-600 border-collapse">
+          <thead class="bg-slate-50/95 backdrop-blur sticky top-0 z-10 text-slate-600 text-xs uppercase tracking-wider font-semibold border-b border-slate-200 select-none">
             <tr>
-              <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('descripcion_item')">Descripción <span v-if="invSortKey === 'descripcion_item'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 text-center cursor-pointer hover:bg-slate-100" @click="invToggleSort('area')">Área <span v-if="invSortKey === 'area'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4">Proyectos</th>
-              <th class="py-3 px-4 text-right cursor-pointer hover:bg-slate-100" @click="invToggleSort('cantidad_en_stock')">Stock Actual <span v-if="invSortKey === 'cantidad_en_stock'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 text-right cursor-pointer hover:bg-slate-100" @click="invToggleSort('cantidad_critica')">Crítica <span v-if="invSortKey === 'cantidad_critica'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 text-center cursor-pointer hover:bg-slate-100" @click="invToggleSort('condicion')">Estado <span v-if="invSortKey === 'condicion'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('ubicacion')">Ubicación <span v-if="invSortKey === 'ubicacion'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('fecha_ultima_revision')">Revisión <span v-if="invSortKey === 'fecha_ultima_revision'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 cursor-pointer hover:bg-slate-100" @click="invToggleSort('fecha_vencimiento')">Vencimiento <span v-if="invSortKey === 'fecha_vencimiento'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
-              <th class="py-3 px-4 text-right">Acciones</th>
+              <th class="py-3.5 px-4 cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('descripcion_item')">Ítem / Descripción <span v-if="invSortKey === 'descripcion_item'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4 text-center cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('area')">Área <span v-if="invSortKey === 'area'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4">Proyectos</th>
+              <th class="py-3.5 px-4 text-right cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('cantidad_en_stock')">Stock <span v-if="invSortKey === 'cantidad_en_stock'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4 text-right cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('cantidad_critica')">Mínimo <span v-if="invSortKey === 'cantidad_critica'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4 text-center cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('condicion')">Estado <span v-if="invSortKey === 'condicion'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4 cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('ubicacion')">Ubicación <span v-if="invSortKey === 'ubicacion'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4 cursor-pointer hover:text-slate-900 transition-colors" @click="invToggleSort('fecha_vencimiento')">Vencimiento <span v-if="invSortKey === 'fecha_vencimiento'">{{ invSortAsc ? '↑' : '↓' }}</span></th>
+              <th class="py-3.5 px-4 text-right">Acciones</th>
             </tr>
           </thead>
-          <tbody>
-            <tr v-if="isLoading" class="border-b border-slate-100">
-              <td colspan="8" class="py-8 text-center text-slate-500">Cargando inventario...</td>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-if="isLoading">
+              <td colspan="9" class="py-12 text-center text-slate-400">Cargando inventario...</td>
             </tr>
-            <tr v-else-if="invPaginatedData.length === 0" class="border-b border-slate-100">
-              <td colspan="8" class="py-8 text-center text-slate-500">No se encontraron resultados.</td>
+            <tr v-else-if="invPaginatedData.length === 0">
+              <td colspan="9" class="py-12 text-center text-slate-400">No se encontraron resultados.</td>
             </tr>
             <tr v-for="item in invPaginatedData" :key="item.id" 
-                class="border-b border-slate-100 transition-all hover:shadow-sm"
-                :class="item.cantidad_en_stock <= 0 ? 'bg-red-100 hover:bg-red-200' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-100 hover:bg-amber-200' : 'hover:bg-slate-50')">
-              <td class="py-3 px-4 font-medium text-slate-800">{{ item.descripcion_item }}</td>
-              <td class="py-3 px-4 text-center">
-                <span class="px-2 py-1 bg-slate-100 text-slate-600 rounded text-xs">{{ item.area }}</span>
-              </td>
-              <td class="py-3 px-4">
-                <div class="flex flex-wrap gap-1">
-                  <span v-for="proj in item.projects" :key="proj.id" class="px-2 py-1 bg-blue-50 text-blue-700 border border-blue-100 rounded text-[10px] font-bold uppercase tracking-wider">
-                    {{ proj.name }}
-                  </span>
-                  <span v-if="!item.projects || item.projects.length === 0" class="text-xs text-slate-400 italic">Ninguno</span>
+                class="transition-colors"
+                :class="item.cantidad_en_stock <= 0 ? 'bg-red-50/70 hover:bg-red-50' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-50/60 hover:bg-amber-50' : 'hover:bg-slate-50/90')">
+              <td class="py-3.5 px-4">
+                <div class="font-semibold text-slate-800 leading-snug">{{ item.descripcion_item }}</div>
+                <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-400">
+                  <span v-if="item.codigo_cg1" class="font-mono text-slate-500">{{ item.codigo_cg1 }}</span>
+                  <span v-if="item.codigo_cg1 && item.marca">·</span>
+                  <span v-if="item.marca">{{ item.marca }}</span>
                 </div>
               </td>
-              <td class="py-3 px-4 text-right font-mono font-bold" :class="item.cantidad_en_stock <= 0 ? 'text-red-600' : (item.cantidad_en_stock <= item.cantidad_critica ? 'text-amber-600' : 'text-slate-700')">
-                {{ item.cantidad_en_stock }} <span class="text-xs font-normal text-slate-400">{{ item.unidad }}</span>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <span class="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md text-xs font-medium">{{ item.area }}</span>
               </td>
-              <td class="py-3 px-4 font-mono text-slate-400">{{ item.cantidad_critica }}</td>
-              <td class="py-3 px-4 text-center">
-                <span class="px-2 py-1 rounded-full text-xs font-bold" 
+              <td class="py-3.5 px-4">
+                <div class="flex flex-wrap gap-1">
+                  <span v-for="proj in item.projects" :key="proj.id" class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-100 rounded-md text-[11px] font-medium">
+                    {{ proj.name }}
+                  </span>
+                  <span v-if="!item.projects || item.projects.length === 0" class="text-xs text-slate-300">—</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-right font-mono font-semibold whitespace-nowrap" :class="item.cantidad_en_stock <= 0 ? 'text-red-600' : (item.cantidad_en_stock <= item.cantidad_critica ? 'text-amber-600' : 'text-slate-800')">
+                {{ item.cantidad_en_stock }} <span class="font-sans text-xs font-normal text-slate-400">{{ item.unidad }}</span>
+              </td>
+              <td class="py-3.5 px-4 text-right font-mono text-slate-400 whitespace-nowrap">{{ item.cantidad_critica }}</td>
+              <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold" 
                       :class="item.cantidad_en_stock <= 0 ? 'bg-red-100 text-red-700' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')">
-                  {{ item.condicion }}
+                  {{ item.cantidad_en_stock <= 0 ? 'Agotado' : (item.cantidad_en_stock <= item.cantidad_critica ? 'Crítico' : 'Normal') }}
                 </span>
               </td>
-              <td class="py-3 px-4 truncate max-w-xs">{{ item.ubicacion || '-' }}</td>
-              <td class="py-3 px-4">{{ item.fecha_ultima_revision || '-' }}</td>
-              <td class="py-3 px-4 font-mono text-slate-500 text-xs">{{ item.fecha_vencimiento || '-' }}</td>
-              <td class="py-3 px-4">
-                <div class="flex items-center justify-end gap-2">
-                  <button @click="openMovementModal(item, 'INGRESO')" class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-md transition-colors border border-emerald-100 hover:border-emerald-200 shadow-sm" title="Ingresar Stock">
+              <td class="py-3.5 px-4 truncate max-w-[160px] text-slate-600" :title="item.ubicacion">{{ item.ubicacion || '—' }}</td>
+              <td class="py-3.5 px-4 font-mono text-slate-500 text-xs whitespace-nowrap">{{ item.fecha_vencimiento || '—' }}</td>
+              <td class="py-3.5 px-4">
+                <div class="flex items-center justify-end gap-1.5">
+                  <button @click="openMovementModal(item, 'INGRESO')" class="text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 p-2 rounded-lg transition-colors" title="Ingresar Stock">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                   </button>
-                  <button @click="openMovementModal(item, 'EGRESO')" class="text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 p-2 rounded-md transition-colors border border-orange-100 hover:border-orange-200 shadow-sm" title="Retirar Stock">
+                  <button @click="openMovementModal(item, 'EGRESO')" class="text-orange-600 hover:text-orange-800 bg-orange-50 hover:bg-orange-100 p-2 rounded-lg transition-colors" title="Retirar Stock">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
                   </button>
-                  <button @click="openQrModal(item)" class="text-slate-700 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 p-2 rounded-md transition-colors border border-slate-200 shadow-sm" title="Código QR">
+                  <button @click="openQrModal(item)" class="text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 p-2 rounded-lg transition-colors" title="Código QR">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2z" /></svg>
                   </button>
-                  <button @click="openHistoryModal(item)" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 p-2 rounded-md transition-colors border border-indigo-100 hover:border-indigo-200 shadow-sm" title="Historial">
+                  <button @click="openHistoryModal(item)" class="text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 p-2 rounded-lg transition-colors" title="Historial">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                   </button>
-                  
-                  <div class="w-px h-6 bg-slate-200 mx-1"></div> <!-- Separador vertical -->
-
-                  <button @click="openModal(item)" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-2 rounded-md transition-colors border border-blue-100 hover:border-blue-200 shadow-sm" title="Editar Ítem">
+                  <div class="w-px h-5 bg-slate-200 mx-0.5"></div>
+                  <button @click="openModal(item)" class="text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 p-2 rounded-lg transition-colors" title="Editar Ítem">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg>
                   </button>
-                  <button @click="deleteItem(item.id)" class="text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 p-2 rounded-md transition-colors border border-red-100 hover:border-red-200 shadow-sm" title="Borrar Ítem">
+                  <button @click="deleteItem(item.id)" class="text-red-600 hover:text-red-800 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors" title="Borrar Ítem">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                   </button>
                 </div>
