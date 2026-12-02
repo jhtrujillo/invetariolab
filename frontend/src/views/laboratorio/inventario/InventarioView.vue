@@ -111,8 +111,11 @@
               <td colspan="9" class="py-12 text-center text-slate-400">No se encontraron resultados.</td>
             </tr>
             <tr v-for="item in invPaginatedData" :key="item.id" 
-                class="transition-colors"
-                :class="item.cantidad_en_stock <= 0 ? 'bg-red-50/70 hover:bg-red-50' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-50/60 hover:bg-amber-50' : 'hover:bg-slate-50/90')">
+                @click="selectedRowId = selectedRowId === item.id ? null : item.id"
+                class="transition-colors cursor-pointer"
+                :class="selectedRowId === item.id
+                  ? 'bg-sky-50 ring-2 ring-inset ring-sky-400'
+                  : (item.cantidad_en_stock <= 0 ? 'bg-red-50/70 hover:bg-red-50' : (item.cantidad_en_stock <= item.cantidad_critica ? 'bg-amber-50/60 hover:bg-amber-50' : 'hover:bg-slate-50/90'))">
               <td class="py-3.5 px-4">
                 <div class="font-semibold text-slate-800 leading-snug">{{ item.descripcion_item }}</div>
                 <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-400">
@@ -635,6 +638,7 @@ const PUBLIC_URL = (import.meta.env.VITE_PUBLIC_URL || (window.location.origin +
 const itemUrl = (item: any) => `${PUBLIC_URL}/item/${item.id}`;
 
 const qrItem = ref<any>(null);
+const selectedRowId = ref<number | null>(null);
 const qrDataUrl = ref('');
 const printingLabels = ref(false);
 
